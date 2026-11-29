@@ -13,12 +13,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Parisienne&family=Tinos:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/icons.js"></script>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="assets/icons.js?v=3"></script>
 <script src="assets/qrcode.js"></script>
 </head>
 <body>
 <div id="demoBar" class="demo-bar" hidden>ডেমো মোড: ডেটা শুধু এই ব্রাউজারে থাকছে। আসল সাইটের জন্য গাইড দেখে Firebase যুক্ত করুন।</div>
+
+<div id="annBar" class="ann" hidden></div>
 
 <div class="topbar">
   <div class="wrap topbar-in">
@@ -33,8 +35,10 @@
     <nav class="links" id="navLinks">
       <a href="#/">হোম</a>
       <a href="#/courses">কোর্সসমূহ</a>
-      <a href="#/documents">অনুমোদন ও ডকুমেন্টস</a>
+      <a href="#/routine">ব্যাচ ও রুটিন</a>
+      <a href="#/documents">ডকুমেন্টস</a>
       <a href="#/verify">সার্টিফিকেট যাচাই</a>
+      <a href="#/events">ফ্রি সেমিনার</a>
       <a href="#/notices">নোটিশ</a>
       <a href="#/contact">যোগাযোগ</a>
     </nav>
@@ -54,7 +58,7 @@
     </div>
     <div>
       <h4>দ্রুত লিংক</h4>
-      <a href="#/courses">সকল কোর্স</a><a href="#/documents">সরকারি ডকুমেন্টস</a><a href="#/verify">সার্টিফিকেট যাচাই</a><a href="#/notices">নোটিশ বোর্ড</a><a href="#/dashboard">স্টুডেন্ট ড্যাশবোর্ড</a>
+      <a href="#/courses">সকল কোর্স</a><a href="#/documents">সরকারি ডকুমেন্টস</a><a href="#/verify">সার্টিফিকেট যাচাই</a><a href="#/routine">ব্যাচ ও রুটিন</a><a href="#/events">ফ্রি সেমিনার</a><a href="#/notices">নোটিশ বোর্ড</a><a href="#/dashboard">স্টুডেন্ট ড্যাশবোর্ড</a>
     </div>
     <div>
       <h4>নিবন্ধন তথ্য</h4>
@@ -75,11 +79,19 @@
 
 <a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" fill="#fff"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 1.9 6.8L3 29l6.8-2.1c1.9 1 4 1.6 6.2 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.5-1.6l-.4-.2-4 1.2 1.3-3.9-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.6-1.6-1-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></a>
 
+<button class="ai-fab" id="aiFab" aria-label="AI সহকারী"><i data-lucide="sparkles"></i><span>AI সহকারী</span></button>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="AI সহকারী">
+  <div class="ai-h"><div class="ai-av"><i data-lucide="bot"></i></div><div><b>DIT AI সহকারী</b><small>কোর্স, ফি, ভর্তি নিয়ে প্রশ্ন করুন</small></div><button id="aiClose" aria-label="বন্ধ">✕</button></div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-chips" id="aiChips"></div>
+  <form class="ai-form" id="aiForm"><input id="aiInput" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off"><button aria-label="পাঠান"><i data-lucide="send-horizontal"></i></button></form>
+</div>
+
 <div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
 <div id="lightbox" class="lightbox" hidden></div>
 <div id="toast" class="toast"></div>
 <div id="printArea"></div>
 
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

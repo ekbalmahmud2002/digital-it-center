@@ -21,13 +21,20 @@ module.exports = async (req, res) => {
       const cs = await db.doc('courses/' + body.courseId).get();
       if (!cs.exists || cs.data().status === 'hidden') return res.status(404).json({ error: 'কোর্স পাওয়া যায়নি' });
       const c = cs.data(); fee = num(c.fee);
+      let coupon = '';
+      if (body.coupon) {
+        const code = String(body.coupon).trim().toUpperCase(); const today = new Date().toISOString().slice(0, 10);
+        const cfg = (await db.doc('site/config').get()).data() || {};
+        const cp = (cfg.coupons || []).find(x => String(x.code || '').toUpperCase() === code && x.active !== false && (!x.expires || x.expires >= today) && (!x.courseId || x.courseId === body.courseId));
+        if (cp) { fee = Math.max(0, Math.round(cp.type === 'percent' ? fee * (1 - num(cp.value) / 100) : fee - num(cp.value))); coupon = code; }
+      }
       courseTitle = c.title + (c.level && c.category === 'nsda' ? ' – ' + c.level : '');
       const ref = db.collection('enrollments').doc();
       enrId = ref.id;
       await ref.set({
         uid: user.uid, email: user.email || '', name: profile.name || user.name || '', phone: profile.phone || '', father: profile.father || '',
         mother: profile.mother || '', address: profile.address || '', education: profile.education || '', dob: profile.dob || '',
-        courseId: body.courseId, courseTitle, duration: c.duration || '', fee, paid: 0, method: 'SSLCommerz', status: 'initiated', createdAt: Date.now()
+        courseId: body.courseId, courseTitle, duration: c.duration || '', fee, regularFee: num(c.fee), coupon, batch: String(body.batch || '').slice(0, 60), paid: 0, method: 'SSLCommerz', status: 'initiated', createdAt: Date.now()
       });
     }
     const due = Math.max(0, fee - paid);

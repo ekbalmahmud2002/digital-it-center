@@ -25,6 +25,9 @@ service cloud.firestore {
     match /documents/{id} { allow read: if true; allow write: if isAdmin(); }
     match /notices/{id}   { allow read: if true; allow write: if isAdmin(); }
     match /gallery/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /batches/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /teachers/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /events/{id}    { allow read: if true; allow write: if isAdmin(); }
 
     // রিভিউ: অনুমোদিতগুলো সবাই দেখবে, স্টুডেন্ট "pending" রিভিউ পাঠাতে পারবে
     match /reviews/{id} {
