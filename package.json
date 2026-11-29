@@ -1,0 +1,8 @@
+{
+  "name": "digital-it-center",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Digital IT Center website (static site + Vercel functions for SSLCommerz)",
+  "engines": { "node": ">=18" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

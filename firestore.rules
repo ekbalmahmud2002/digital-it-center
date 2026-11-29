@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ⚠️ নিচে আপনার মূল অ্যাডমিন Gmail বসান (assets/app.js এর adminEmails এর সাথে মিল রেখে)
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['your-admin-email@gmail.com'];
+    }
+    function isAdmin() {
+      return isOwner() || (request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/site/admins)
+        && request.auth.token.email in get(/databases/$(database)/documents/site/admins).data.emails);
+    }
+    function signedIn() { return request.auth != null; }
+    function mine() { return signedIn() && resource.data.uid == request.auth.uid; }
+
+    // পাবলিক কনটেন্ট: সবাই দেখবে (অ্যাকাউন্ট ছাড়াই), শুধু অ্যাডমিন বদলাবে
+    match /site/config   { allow read: if true; allow write: if isAdmin(); }
+    match /site/admins   { allow read: if signedIn(); allow write: if isOwner(); }
+    match /site/counters { allow read, write: if isAdmin(); }
+    match /courses/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /documents/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /notices/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /gallery/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // রিভিউ: অনুমোদিতগুলো সবাই দেখবে, স্টুডেন্ট "pending" রিভিউ পাঠাতে পারবে
+    match /reviews/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+
+    // যোগাযোগ ফর্ম: যে কেউ পাঠাতে পারবে, দেখবে শুধু অ্যাডমিন
+    match /leads/{id} {
+      allow create: if request.resource.data.status == 'new' && request.resource.data.name is string && request.resource.data.name.size() < 200;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // সার্টিফিকেট: সিরিয়াল দিয়ে যে কেউ যাচাই করতে পারবে, বানাবে শুধু অ্যাডমিন
+    match /certificates/{id} { allow get: if true; allow list, write: if isAdmin(); }
+
+    // স্টুডেন্ট প্রোফাইল
+    match /users/{uid} {
+      allow read, write: if (signedIn() && request.auth.uid == uid) || isAdmin();
+    }
+
+    // ভর্তি: স্টুডেন্ট শুধু "pending" আবেদন পাঠাতে পারবে (paid = 0), অনুমোদন করবে অ্যাডমিন
+    match /enrollments/{id} {
+      allow read: if isAdmin() || mine();
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending' && request.resource.data.paid == 0);
+      allow update, delete: if isAdmin();
+    }
+
+    // কিস্তি পেমেন্ট রিকোয়েস্ট
+    match /payments/{id} {
+      allow read: if isAdmin() || mine();
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+
+    // মানি রিসিট: স্টুডেন্ট নিজেরটা দেখবে, বানাবে শুধু অ্যাডমিন (অনলাইন পেমেন্টে সার্ভার)
+    match /receipts/{id} { allow read: if isAdmin() || mine(); allow write: if isAdmin(); }
+
+    // SSLCommerz লেনদেন: শুধু সার্ভার লেখে
+    match /sslpayments/{id} { allow read: if isAdmin(); allow write: if false; }
+  }
+}
