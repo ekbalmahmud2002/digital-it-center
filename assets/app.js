@@ -6,8 +6,8 @@
    ========================================================= */
 const CFG = {
   firebase: null, // উদাহরণ: { apiKey:"...", authDomain:"...", projectId:"...", appId:"..." }
-  adminEmails: ['your-admin-email@gmail.com'], // মূল অ্যাডমিন Gmail (firestore.rules এও একই ইমেইল)
-  siteUrl: '' // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
+  adminEmails: ['ekbalmahmud2002@gmail.com'], // মূল অ্যাডমিন Gmail (firestore.rules এও একই ইমেইল)
+  siteUrl: 'https://digital-it-center.vercel.app' // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
 };
 const MODE = CFG.firebase ? 'live' : 'demo';
 
