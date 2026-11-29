@@ -5,7 +5,14 @@
    firebase: null থাকলে সাইট "ডেমো মোডে" চলবে (ডেটা শুধু ব্রাউজারে)।
    ========================================================= */
 const CFG = {
-  firebase: null, // উদাহরণ: { apiKey:"...", authDomain:"...", projectId:"...", appId:"..." }
+  firebase: {
+    apiKey: "AIzaSyD-kKTzM4-M3id_sDkjbdIAYkuqvWF-wPM",
+    authDomain: "digital-it-center-15640.firebaseapp.com",
+    projectId: "digital-it-center-15640",
+    storageBucket: "digital-it-center-15640.firebasestorage.app",
+    messagingSenderId: "194453177366",
+    appId: "1:194453177366:web:5673fc9913353d8da62137"
+  },
   adminEmails: ['ekbalmahmud2002@gmail.com'], // মূল অ্যাডমিন Gmail (firestore.rules এও একই ইমেইল)
   siteUrl: 'https://digital-it-center.vercel.app' // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
 };
