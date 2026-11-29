@@ -453,7 +453,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
 }
 @media(max-width:680px){
   body{font-size:15.5px}
-  .nav-cta .btn-ghost{display:none}
+  .nav-cta{gap:6px}
+  .nav-cta .btn{padding:7px 10px;font-size:.85rem}
+  .nav-cta .btn-ghost svg{display:none}
+  .brand b{white-space:nowrap}
   .brand small{display:none}
   .hero{padding:50px 0 100px}
   .hero-visual{min-height:300px}
@@ -474,6 +477,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
   .topbar .hide-sm{display:none}
   .foot-bottom{flex-direction:column;gap:6px}
   .modal-box{padding:20px}
+}
+@media(max-width:400px){
+  .nav .brand span{display:none}
 }
 .footer .brand{display:flex;padding:0}
 .footer p a{display:inline}
