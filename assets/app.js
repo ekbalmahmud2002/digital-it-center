@@ -14,7 +14,7 @@ const CFG = {
     appId: "1:194453177366:web:5673fc9913353d8da62137"
   },
   adminEmails: ['ekbalmahmud2002@gmail.com'], // মূল অ্যাডমিন Gmail (firestore.rules এও একই ইমেইল)
-  siteUrl: 'https://digital-it-center.vercel.app' // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
+  siteUrl: 'https://digitalitc.com' // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
 };
 const MODE = CFG.firebase ? 'live' : 'demo';
 
