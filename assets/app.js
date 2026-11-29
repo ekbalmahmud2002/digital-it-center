@@ -85,8 +85,8 @@ const DEFAULT_SETTINGS = {
   ownerMsg: 'আমাদের লক্ষ্য ফরিদপুরের প্রতিটি তরুণকে হাতে-কলমে প্রযুক্তি দক্ষতায় দক্ষ করে আত্মনির্ভরশীল করে তোলা। সরকার নিবন্ধিত প্রতিষ্ঠান হিসেবে আমরা মানসম্মত প্রশিক্ষণ, স্বীকৃত সার্টিফিকেট আর ক্যারিয়ার সাপোর্ট নিশ্চিত করি।',
   bkash: '01726-208240', nagad: '01726-208240', rocket: '', bkashType: 'Personal',
   sslEnabled: false,
-  sign1Name: '', sign1Title: 'Course Coordinator', sign1Img: '',
-  sign2Name: '', sign2Title: 'Director', sign2Img: '',
+  sign1Name: '', sign1Title: 'Registrar', sign1Img: '',
+  sign2Name: '', sign2Title: 'Chairman', sign2Img: '',
   certPrefix: 'DIT', receiptNote: 'পরিশোধিত টাকা কোনো অবস্থায় ফেরতযোগ্য নয়। রিসিটটি সংরক্ষণ করুন।'
 };
 const C = (id, o) => Object.assign({ id, status:'active', category:'nsda', badge:'NSDA Accredited', seats:'25', outcomes:[], modules:[], career:[] }, o);
@@ -1003,42 +1003,45 @@ async function certForm(id, enrId){
 const siteBase = () => (CFG.siteUrl || (location.origin + location.pathname)).replace(/\/$/, '').replace(/\/index\.html$/, '');
 function qrSVG(text){ try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize:4, margin:0, scalable:true}); } catch(e){ return ''; } }
 
+function shortSession(x){ const m = String(x || '').match(/([A-Za-z]{3})[a-z]*\.?\s*(\d{4})\s*[-–to]+\s*([A-Za-z]{3})[a-z]*\.?\s*(\d{4})/); if (!m) return x || ''; return m[2] === m[4] ? `${m[1]}-${m[3]} ${m[4]}` : `${m[1]} ${m[2]}-${m[3]} ${m[4]}`; }
 function certHTML(c){
   const s = st();
   const v = (x, cls) => `<span class="v ${cls || ''}">${esc(x || '')}</span>`;
-  const sig = (n, t, img) => `<div>${img ? `<img src="${esc(img)}" alt="">` : '<div style="height:12mm"></div>'}<div class="line">${esc(t || '')}</div>${n ? `<small>${esc(n)}</small>` : ''}</div>`;
-  return `<div class="cert"><div class="frame"></div><div class="frame2"></div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-  <div class="inner">
-    <div class="lp">
-      <img class="lg" src="assets/logo-mark.png" alt="">
-      <div class="nm">DIGITAL IT CENTER</div>
-      <div class="sm">${esc(s.addressEn)}</div>
-      <div class="seals"><img src="assets/bd-govt.png" alt=""><img src="assets/nsda-logo.png" alt=""></div>
-      <div class="sm">Registered Skills Training Provider<br>National Skills Development Authority (NSDA)<br>Prime Minister's Office, Bangladesh<br><b>Reg. No: ${esc(s.nsdaReg)}</b><br>Trade License: ${esc(s.tradeLicense)}</div>
-      <table class="grading"><tr><th colspan="2">Grading Marks</th></tr><tr><td>A+</td><td>80% &amp; Above</td></tr><tr><td>A</td><td>70% &amp; Above</td></tr><tr><td>A-</td><td>60% &amp; Above</td></tr><tr><td>B</td><td>50% &amp; Above</td></tr><tr><td>C</td><td>40% &amp; Above</td></tr></table>
-      <div class="qr">${qrSVG(siteBase() + '/#/verify/' + c.serial)}</div><div class="qrt">Scan to verify online</div>
-    </div>
-    <div class="rp">
-      <img class="wm" src="assets/logo-mark.png" alt="">
-      <div class="h-gov">A Skills Training Institute Registered with the Govt. of the People's Republic of Bangladesh</div>
-      <div class="h-name">DIGITAL IT CENTER</div>
-      <div class="h-sub">${esc(s.addressEn)} • ${esc(s.phone)}</div>
-      <div class="meta"><span>Serial No. <b>${esc(c.serial)}</b></span><span>Reg No. <b>${esc(c.regNo || '')}</b></span></div>
-      <div class="meta" style="margin-top:1mm"><span>Session <b>${esc(c.session || '')}</b></span><span>Roll No. <b>${esc(c.roll || '')}</b></span></div>
-      <div class="title"><span>CERTIFICATE</span></div>
-      <div class="body">
-        <div class="ln"><i>This is to certify that</i>${v(c.name)}</div>
-        <div class="ln"><i>Son/Daughter of</i>${v(c.father, 'sm')}</div>
-        <div class="ln"><i>and</i>${v(c.mother, 'sm')}</div>
-        <div class="ln"><i>has successfully completed the course on</i>${v(c.course, 'sm')}</div>
-        <div class="ln"><i>of</i>${v(c.duration ? '"' + c.duration + '"' : '', 'sm')}<i>from Digital IT Center, Faridpur</i></div>
-        <div class="ln"><i>in the session</i>${v(c.session, 'sm')}</div>
-        <div class="ln"><i>He/She was awarded a</i>${v(c.grade)}<i>Grade.</i><span style="flex:1.4"></span></div>
-      </div>
-      <div class="sig">${sig(s.sign1Name, s.sign1Title || 'Course Coordinator', s.sign1Img)}<div style="width:auto;align-self:flex-end;font-size:8pt;color:#555">Date of Issue<br><b style="font-size:9.5pt;color:#1c2333">${esc(dmy(c.issueDate))}</b></div>${sig(s.sign2Name, s.sign2Title || 'Director', s.sign2Img)}</div>
+  const g = String(c.grade || '').trim();
+  const box = k => `<span class="cb">${g === k ? '✓' : ''}</span>`;
+  const sig = (n, t, img) => `<div class="sg">${img ? `<img src="${esc(img)}" alt="">` : '<div style="height:11mm"></div>'}<div class="dots"></div><b>${esc(t || '')}</b>${n ? `<small>${esc(n)}</small>` : ''}</div>`;
+  return `<div class="cert2"><div class="ring"></div><div class="paper"></div>
+  <div class="lbox top">
+    <img class="lg" src="assets/logo-mark.png" alt="">
+    <div class="t1">Certificate of Registration</div>
+    <div class="t2">${esc(s.nsdaReg)}</div>
+    <div class="reg">I hereby certify that <u>DIGITAL IT CENTER</u> is registered as a Skills Training Provider under section 16(1) of NSDA Act, 2018.</div>
+    <div class="reg2">National Skills Development Authority<br>Prime Minister's Office, Bangladesh<br>Trade License: ${esc(s.tradeLicense)}</div>
+  </div>
+  <div class="lbox bot"><b>Grading Marks</b>
+    <table><tr><td>A+</td><td>${box('A+')}</td><td>80% &amp; Above</td></tr><tr><td>A</td><td>${box('A')}</td><td>70% &amp; Above</td></tr><tr><td>A-</td><td>${box('A-')}</td><td>60% &amp; Above</td></tr><tr><td>B</td><td>${box('B')}</td><td>50% &amp; Above</td></tr><tr><td>C</td><td>${box('C')}</td><td>40% &amp; Above</td></tr></table>
+  </div>
+  <div class="qr2">${qrSVG(siteBase() + '/#/verify/' + c.serial)}</div>
+  <div class="rbox">
+    <img class="wm2" src="assets/logo-mark.png" alt="">
+    <div class="ap">Registered with NSDA, Govt. of The People's Republic of Bangladesh</div>
+    <div class="nm">DIGITAL IT CENTER</div>
+    <div class="nm2">FARIDPUR</div>
+    <div class="row"><span class="ser">Serial No. <b>${esc(c.serial)}</b></span><span class="scr">Reg No. ${esc(c.regNo || '')}</span></div>
+    <div class="row"><span class="scr">Session ${esc(c.sessionShort || shortSession(c.session))}</span><span class="ttl">CERTIFICATE</span><span class="scr">Roll No. ${esc(c.roll || '')}</span></div>
+    <div class="body2">
+      <div class="ln"><i>This is to certify that</i>${v(c.name)}<i>Son/Daughter</i></div>
+      <div class="ln"><i>of</i>${v(c.father)}</div>
+      <div class="ln"><i>and</i>${v(c.mother)}</div>
+      <div class="ln"><i>on</i>${v(c.course)}</div>
+      <div class="ln"><i>has successfully completed the course of "${esc(c.duration || '')}" from the technical training</i></div>
+      <div class="ln"><i>center</i>${v('Digital IT Center Faridpur')}</div>
+      <div class="ln"><i>in the session</i>${v(c.session)}<i>Issued on ${esc(dmy(c.issueDate))}.</i></div>
+      <div class="ln"><i>He/She was awarded an</i>${v(g, 'gr')}<i>Grade.</i><span style="flex:1"></span></div>
     </div>
   </div>
-  <div class="note-b">Verify this certificate at ${esc(siteBase().replace(/^https?:\/\//, ''))}/#/verify • Any alteration or erasure makes this certificate invalid.</div></div>`;
+  <div class="sigs">${sig(s.sign1Name, s.sign1Title || 'Registrar', s.sign1Img)}<div class="note2">Note: This certificate is issued without any alteration or erasure. Verify: ${esc(siteBase().replace(/^https?:\/\//, ''))}</div>${sig(s.sign2Name, s.sign2Title || 'Chairman', s.sign2Img)}</div>
+  </div>`;
 }
 
 function receiptCopy(r, label){
