@@ -544,3 +544,8 @@ body{overflow-x:hidden}
 .cert2 .sg small{display:block;font-size:7pt;color:#666}
 .cert2 .note2{font-size:7.6pt;color:#d9480f;text-align:center;flex:1;padding:0 3mm 1mm}
 @media print{#printArea .cert2{page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ov-wrap{background:#fff}
+.cert-ov{width:297mm;height:210mm;position:relative;background:#fff}
+.cert-ov .ov{position:absolute;font-family:'Parisienne',cursive;font-size:15pt;color:#222;white-space:nowrap;line-height:1}
+.doc-preview .cert-ov{background:repeating-linear-gradient(0deg,#fff 0 9mm,#f3f5fa 9mm 9.2mm)}
+@media print{#printArea .cert-ov{background:#fff!important;page-break-after:always}}

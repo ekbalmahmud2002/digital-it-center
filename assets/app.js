@@ -794,7 +794,7 @@ const ADMIN_PAGES = {
       <div class="note info">ভর্তি তালিকা থেকে "সার্টিফিকেট দিন" চাপলে শিক্ষার্থীর তথ্য আপনাআপনি বসে যাবে। প্রতিটি সার্টিফিকেটে QR কোড থাকে, স্ক্যান করলে ওয়েবসাইটে যাচাই দেখাবে।</div>
       <div class="toolbar"><input class="in" id="cq" placeholder="সিরিয়াল, নাম, রোল খুঁজুন"></div><div id="clist"></div></div>`;
     const draw = () => { const q = lc($('#cq').value); const list = cs.filter(c => !q || [c.serial, c.name, c.roll, c.regNo].some(x => lc(x).includes(q)));
-      $('#clist').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>সিরিয়াল</th><th>শিক্ষার্থী</th><th>কোর্স</th><th>গ্রেড</th><th>ইস্যু</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><b>${esc(c.serial)}</b>${c.status === 'revoked' ? ' ' + stTag('rejected') : ''}</td><td>${esc(c.name)}<br><small class="muted">রোল ${esc(c.roll || '')}</small></td><td>${esc(c.course)}</td><td>${esc(c.grade)}</td><td>${dmy(c.issueDate)}</td><td class="acts"><button class="btn btn-red btn-sm" onclick="printCert('${esc(c.id)}')"><i data-lucide="printer"></i> প্রিন্ট</button><button class="btn btn-ghost btn-sm" onclick="certForm('${esc(c.id)}')"><i data-lucide="pencil"></i></button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">এখনও কোনো সার্টিফিকেট নেই</p>'; icons(); };
+      $('#clist').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>সিরিয়াল</th><th>শিক্ষার্থী</th><th>কোর্স</th><th>গ্রেড</th><th>ইস্যু</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><b>${esc(c.serial)}</b>${c.status === 'revoked' ? ' ' + stTag('rejected') : ''}</td><td>${esc(c.name)}<br><small class="muted">রোল ${esc(c.roll || '')}</small></td><td>${esc(c.course)}</td><td>${esc(c.grade)}</td><td>${dmy(c.issueDate)}</td><td class="acts"><button class="btn btn-red btn-sm" onclick="printCert('${esc(c.id)}')"><i data-lucide="printer"></i> প্রিন্ট</button><button class="btn btn-blue btn-sm" onclick="printCertForm('${esc(c.id)}')"><i data-lucide="file-text"></i> বোর্ডের কাগজে</button><button class="btn btn-ghost btn-sm" onclick="certForm('${esc(c.id)}')"><i data-lucide="pencil"></i></button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">এখনও কোনো সার্টিফিকেট নেই</p>'; icons(); };
     $('#cq').oninput = draw; draw();
   },
 
@@ -878,6 +878,8 @@ const SETTINGS_SPEC = [
   ['receiptNote','মানি রিসিটের নিচের লেখা'],
   ['', 'সার্টিফিকেট', 'h'],
   ['certPrefix','সিরিয়াল প্রিফিক্স (যেমন DIT)'],
+  ['', [['ovX','বোর্ডের কাগজে প্রিন্ট: ডানে সরান (mm, বামে হলে -)'],['ovY','নিচে সরান (mm, উপরে হলে -)']], 'row'],
+  ['ovSession','বোর্ডের কাগজে উপরের "Session Jul-Dec 2025" ও প্রিন্ট হবে (কাগজে আগে থেকে ছাপা না থাকলে)','check'],
   ['', [['sign1Name','বাম স্বাক্ষরকারীর নাম'],['sign1Title','বাম পদবি']], 'row'], ['sign1Img','বাম স্বাক্ষরের ছবি (সাদা কাগজে সই করে ছবি তুলুন)','image'],
   ['', [['sign2Name','ডান স্বাক্ষরকারীর নাম'],['sign2Title','ডান পদবি']], 'row'], ['sign2Img','ডান স্বাক্ষরের ছবি','image']
 ];
@@ -996,7 +998,7 @@ async function certForm(id, enrId){
     const doc = Object.assign({}, c, v, {serial, id:undefined, updatedAt:Date.now(), createdAt:c.createdAt || Date.now()}); delete doc.id;
     await DB.set('certificates/' + serial, doc);
     if (c.enrollmentId) await DB.set('enrollments/' + c.enrollmentId, {certId:serial, status:'completed', completedAt:Date.now()}, true);
-    setTimeout(() => modal(`<div style="text-align:center"><h2>সার্টিফিকেট তৈরি হয়েছে</h2><p class="muted">সিরিয়াল ${esc(serial)}</p><button class="btn btn-red" onclick="closeModal();printCert('${esc(serial)}')"><i data-lucide="printer"></i> প্রিন্ট করুন</button> <button class="btn btn-ghost" onclick="closeModal();reAdmin()">পরে</button></div>`), 50);
+    setTimeout(() => modal(`<div style="text-align:center"><h2>সার্টিফিকেট তৈরি হয়েছে</h2><p class="muted">সিরিয়াল ${esc(serial)}</p><button class="btn btn-red" onclick="closeModal();printCert('${esc(serial)}')"><i data-lucide="printer"></i> প্রিন্ট করুন</button> <button class="btn btn-blue" onclick="closeModal();printCertForm('${esc(serial)}')"><i data-lucide="file-text"></i> বোর্ডের কাগজে প্রিন্ট</button> <button class="btn btn-ghost" onclick="closeModal();reAdmin()">পরে</button></div>`), 50);
   }, true);
 }
 /* ======================= CERTIFICATE + MONEY RECEIPT ======================= */
@@ -1042,6 +1044,23 @@ function certHTML(c){
   </div>
   <div class="sigs">${sig(s.sign1Name, s.sign1Title || 'Registrar', s.sign1Img)}<div class="note2">Note: This certificate is issued without any alteration or erasure. Verify: ${esc(siteBase().replace(/^https?:\/\//, ''))}</div>${sig(s.sign2Name, s.sign2Title || 'Chairman', s.sign2Img)}</div>
   </div>`;
+}
+
+/* overlay print: prints only the student's details onto the pre-printed certificate paper supplied by the board */
+function certOverlayHTML(c){
+  const s = st(), dx = num(s.ovX) * (String(s.ovX).trim().startsWith('-') ? -1 : 1), dy = num(s.ovY) * (String(s.ovY).trim().startsWith('-') ? -1 : 1);
+  const at = (x, y, t, al, sz) => t ? `<div class="ov" style="left:${x + dx}mm;top:${y + dy}mm;${al === 'l' ? '' : 'transform:translateX(-50%);'}${sz ? 'font-size:' + sz + 'pt;' : ''}">${esc(t)}</div>` : '';
+  return `<div class="cert-ov">
+    ${at(234, 62.5, c.regNo, 'l')}${at(236.5, 74, c.roll, 'l')}${s.ovSession ? at(105.6, 76.3, shortSession(c.session), 'l') : ''}
+    ${at(185, 91, c.name)}${at(180, 102, c.father)}${at(181, 110.5, c.mother)}${at(180, 119, c.course)}
+    ${at(185, 135, 'Digital IT Center Faridpur')}${at(164.5, 143.5, c.session)}${at(154.7, 155, c.grade)}
+  </div>`;
+}
+async function printCertForm(serial){
+  const c = await DB.get('certificates/' + serial).catch(() => null);
+  if (!c) return toast('সার্টিফিকেট পাওয়া যায়নি');
+  previewPrint(`<div class="ov-wrap">${certOverlayHTML(Object.assign({serial}, c))}</div>`, 'A4 landscape', 297, 'বোর্ডের সার্টিফিকেট কাগজে প্রিন্ট • ' + serial);
+  const m = $('#modalBox .muted'); if (m) m.innerHTML = 'বোর্ডের দেওয়া খালি সার্টিফিকেট কাগজটা প্রিন্টারে দিন, শুধু শিক্ষার্থীর তথ্যগুলো ঘরে ঘরে প্রিন্ট হবে। প্রিন্টে Scale 100% (Actual size) রাখুন। লেখা একটু সরে গেলে সেটিংস থেকে ডানে/নিচে সরানোর মান (mm) দিন।';
 }
 
 function receiptCopy(r, label){
