@@ -11,7 +11,8 @@ const CFG = {
     projectId: "digital-it-center-15640",
     storageBucket: "digital-it-center-15640.firebasestorage.app",
     messagingSenderId: "194453177366",
-    appId: "1:194453177366:web:5673fc9913353d8da62137"
+    appId: "1:194453177366:web:5673fc9913353d8da62137",
+    measurementId: "G-MLDELQJJPL"
   },
   adminEmails: ['ekbalmahmud2002@gmail.com'], // মূল অ্যাডমিন Gmail (firestore.rules এও একই ইমেইল)
   siteUrl: 'https://digitalitc.com', // ডোমেন লাইভ হলে দিন, যেমন 'https://digitalitcenter.com' (সার্টিফিকেটের QR এ ব্যবহার হয়)
