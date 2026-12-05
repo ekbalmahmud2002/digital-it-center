@@ -707,3 +707,10 @@ body{overflow-x:hidden}
 .adm-sg img{height:10mm;position:absolute;left:50%;bottom:5mm;transform:translateX(-50%)}
 .adm-sg span{display:block;border-top:.3mm solid #0f172a;padding-top:1.2mm}
 .adm-office{position:absolute;left:14mm;right:14mm;bottom:10mm;font-size:8pt;color:#475569;border-top:.3mm dashed #94a3b8;padding-top:2mm}
+
+.lang-btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:99px;padding:7px 13px;font:600 .85rem var(--fb);cursor:pointer;white-space:nowrap}
+.lang-btn:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:680px){.lang-btn{padding:6px 9px;font-size:.8rem}}
+.links a{white-space:nowrap}
+.brand span{white-space:nowrap}
+@media(min-width:1081px) and (max-width:1320px){.links a{padding:8px 9px;font-size:.88rem}.brand small{display:none}}

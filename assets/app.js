@@ -216,6 +216,7 @@ function makeFirebase(){
 
 /* ---------------- state ---------------- */
 const S = { settings: clone(DEFAULT_SETTINGS), faqs: DEFAULT_FAQS, courses: [], docs: [], notices: [], gallery: [], reviews: [], user: null, profile: null, isAdmin: false, isOwner: false, ready: false };
+S.lang = ls.get('dit_lang') === 'en' ? 'en' : 'bn';
 const st = () => S.settings;
 const owners = () => (CFG.adminEmails || []).map(lc);
 function ownerCheck(u){ if (!u) return false; if (MODE === 'demo') return u.email === 'admin@demo.com' || owners().includes(lc(u.email)); return owners().includes(lc(u.email)) && u.verified !== false; }
@@ -293,9 +294,9 @@ function pageHome(){
   <section class="hero"><div class="wrap hero-grid">
     <div>
       <span class="pill"><img src="assets/bd-govt.png" alt="">সরকার নিবন্ধিত • NSDA রেজি: ${esc(s.nsdaReg)}</span>
-      <h1>দক্ষতা শিখুন,<br><span class="grad">ক্যারিয়ার গড়ুন।</span></h1>
-      <p class="lead">ফরিদপুরের বিশ্বস্ত আইটি ট্রেনিং প্রতিষ্ঠান। প্রধানমন্ত্রীর কার্যালয়ের জাতীয় দক্ষতা উন্নয়ন কর্তৃপক্ষ (NSDA) অনুমোদিত কোর্সে হাতে-কলমে শিখুন, স্বীকৃত সার্টিফিকেট নিন। <b style="color:#fff">${esc(s.tagline)}</b></p>
-      <div class="hero-ctas"><a href="#/courses" class="btn btn-red btn-lg"><i data-lucide="graduation-cap"></i> কোর্স দেখুন ও ভর্তি হোন</a><a href="#/documents" class="btn btn-glass btn-lg"><i data-lucide="shield-check"></i> সরকারি ডকুমেন্টস</a></div>
+      <h1 data-en="Learn Skills,<br><span class='grad'>Build Your Career.</span>">দক্ষতা শিখুন,<br><span class="grad">ক্যারিয়ার গড়ুন।</span></h1>
+      <p class="lead" data-en="Faridpur's trusted IT training institute. Learn hands-on in courses approved by the National Skills Development Authority (NSDA) under the Prime Minister's Office, and earn recognised certificates. <b style='color:#fff'>Learn • Practice • Grow</b>">ফরিদপুরের বিশ্বস্ত আইটি ট্রেনিং প্রতিষ্ঠান। প্রধানমন্ত্রীর কার্যালয়ের জাতীয় দক্ষতা উন্নয়ন কর্তৃপক্ষ (NSDA) অনুমোদিত কোর্সে হাতে-কলমে শিখুন, স্বীকৃত সার্টিফিকেট নিন। <b style="color:#fff">${esc(s.tagline)}</b></p>
+      <div class="hero-ctas"><a href="#/courses" class="btn btn-red btn-lg"><i data-lucide="graduation-cap"></i> <span data-en="View Courses &amp; Enrol">কোর্স দেখুন ও ভর্তি হোন</span></a><a href="#/documents" class="btn btn-glass btn-lg"><i data-lucide="shield-check"></i> <span data-en="Government Documents">সরকারি ডকুমেন্টস</span></a></div>
       <div class="trust-row">
         <div class="seal"><img src="assets/nsda-logo.png" alt=""><span><b>NSDA নিবন্ধিত</b>প্রধানমন্ত্রীর কার্যালয়</span></div>
         <div class="seal"><img src="assets/tictb-seal.png" alt=""><span><b>কারিগরি আইসিটি</b>রেজি: ${bn(s.tictbReg)}</span></div>
@@ -1458,11 +1459,22 @@ function applySettings(){
   $('#socials').innerHTML = [[s.facebook, 'facebook'], [s.youtube, 'youtube']].filter(x => x[0]).map(x => `<a href="${esc(x[0])}" target="_blank" rel="noopener"><i data-lucide="${x[1]}"></i></a>`).join('');
   $('#yr').textContent = new Date().getFullYear();
   renderAnn();
+  applyLang();
+}
+const T = (bn, en) => S.lang === 'en' ? en : bn;
+function applyLang(){
+  document.documentElement.lang = S.lang === 'en' ? 'en' : 'bn';
+  $$('[data-en]').forEach(el => { if (el.dataset.bn === undefined) el.dataset.bn = el.innerHTML; el.innerHTML = S.lang === 'en' ? el.dataset.en : el.dataset.bn; });
+}
+function toggleLang(){
+  S.lang = S.lang === 'en' ? 'bn' : 'en'; ls.set('dit_lang', S.lang);
+  const y = window.scrollY; route(); window.scrollTo(0, y);
 }
 function renderNav(){
-  $('#navCta').innerHTML = S.user
-    ? `<a class="btn btn-ghost btn-sm" href="${S.isAdmin ? '#/admin' : '#/dashboard'}"><i data-lucide="${S.isAdmin ? 'shield' : 'layout-dashboard'}"></i> ${S.isAdmin ? 'অ্যাডমিন' : 'ড্যাশবোর্ড'}</a><a class="btn btn-red btn-sm" href="#/courses">ভর্তি হোন</a>`
-    : `<a class="btn btn-ghost btn-sm" href="#/login">লগইন</a><a class="btn btn-red btn-sm" href="#/courses">ভর্তি হোন</a>`;
+  const lg = `<button class="lang-btn" onclick="toggleLang()" aria-label="Language">${S.lang === 'en' ? 'বাংলা' : 'English'}</button>`;
+  $('#navCta').innerHTML = lg + (S.user
+    ? `<a class="btn btn-ghost btn-sm" href="${S.isAdmin ? '#/admin' : '#/dashboard'}"><i data-lucide="${S.isAdmin ? 'shield' : 'layout-dashboard'}"></i> ${S.isAdmin ? T('অ্যাডমিন', 'Admin') : T('ড্যাশবোর্ড', 'Dashboard')}</a><a class="btn btn-red btn-sm" href="#/courses">${T('ভর্তি হোন', 'Enrol Now')}</a>`
+    : `<a class="btn btn-ghost btn-sm" href="#/login">${T('লগইন', 'Login')}</a><a class="btn btn-red btn-sm" href="#/courses">${T('ভর্তি হোন', 'Enrol Now')}</a>`);
 }
 function route(){
   if (!S.ready) return;
@@ -1473,7 +1485,7 @@ function route(){
   $('#footer').style.display = isApp ? 'none' : '';
   ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents,
      login:() => pageLogin('login'), register:() => pageLogin('register'), enroll:() => pageEnroll(a), dashboard:() => pageDashboard(a), admin:() => pageAdmin(a) }[p] || pageHome)();
-  renderNav(); icons();
+  renderNav(); applyLang(); icons();
   if (!isApp) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
