@@ -718,3 +718,6 @@ body{overflow-x:hidden}
 .policy li{margin:0 0 10px;padding-left:4px}
 .policy li::marker{color:var(--red);font-weight:700}
 .foot-bottom span a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+@media(min-width:1081px) and (max-width:1440px){.links{gap:0}.links a{padding:8px 7px;font-size:.84rem}}
+@media(min-width:1081px) and (max-width:1100px){.brand img{height:40px}.nav-cta .lang-btn{padding:6px 9px}}
