@@ -74,7 +74,7 @@ function inWords(n){
 /* ---------------- default content ---------------- */
 const DEFAULT_SETTINGS = {
   name: 'Digital IT Center', nameBn: 'ডিজিটাল আইটি সেন্টার',
-  tagline: 'Learn • Practice • Grow',
+  tagline: 'Learn • Practice • Grow', heroInterval: 4,
   phone: '01726-208240', phone2: '', whatsapp: '8801726208240', email: '',
   address: 'সোনালী ব্যাংক রোড, শিল্পকলা একাডেমির বিপরীত পাশে, ঝিলটুলী, ফরিদপুর সদর, ফরিদপুর-৭৮০০',
   addressShort: 'ঝিলটুলী, ফরিদপুর',
@@ -215,7 +215,7 @@ function makeFirebase(){
 }
 
 /* ---------------- state ---------------- */
-const S = { settings: clone(DEFAULT_SETTINGS), faqs: DEFAULT_FAQS, courses: [], docs: [], notices: [], gallery: [], reviews: [], user: null, profile: null, isAdmin: false, isOwner: false, ready: false };
+const S = { settings: clone(DEFAULT_SETTINGS), faqs: DEFAULT_FAQS, courses: [], docs: [], notices: [], gallery: [], heroSlides: [], reviews: [], user: null, profile: null, isAdmin: false, isOwner: false, ready: false };
 S.lang = ls.get('dit_lang') === 'en' ? 'en' : 'bn';
 const st = () => S.settings;
 const owners = () => (CFG.adminEmails || []).map(lc);
@@ -238,10 +238,10 @@ async function seedDemo(){
   ls.set('dit_seeded_v1', '1');
 }
 async function loadPublic(){
-  const [cfg, courses, docs, notices, gallery, reviews, batches, teachers, events] = await Promise.all([
+  const [cfg, courses, docs, notices, gallery, reviews, batches, teachers, events, heroes] = await Promise.all([
     DB.get('site/config').catch(() => null), DB.list('courses').catch(() => []), DB.list('documents').catch(() => []),
     DB.list('notices').catch(() => []), DB.list('gallery').catch(() => []), DB.list('reviews', ['status','approved']).catch(() => []),
-    DB.list('batches').catch(() => []), DB.list('teachers').catch(() => []), DB.list('events').catch(() => [])
+    DB.list('batches').catch(() => []), DB.list('teachers').catch(() => []), DB.list('events').catch(() => []), DB.list('heroSlides').catch(() => [])
   ]);
   S.batches = batches; S.teachers = teachers.sort(byOrder); S.events = events; S.coupons = (cfg && cfg.coupons) || [];
   if (cfg){ S.settings = Object.assign({}, DEFAULT_SETTINGS, cfg.settings || {}); if (Array.isArray(cfg.faqs) && cfg.faqs.length) S.faqs = cfg.faqs; }
@@ -251,6 +251,7 @@ async function loadPublic(){
   S.docs = (docs.length ? docs : (MODE === 'live' ? DEFAULT_DOCS : [])).sort(byOrder);
   S.notices = notices.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
   S.gallery = gallery.sort(byOrder);
+  S.heroSlides = heroes.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   S.reviews = reviews.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 async function ensureProfile(u){
@@ -304,7 +305,7 @@ function pageHome(){
       </div>
     </div>
     <div class="hero-visual">
-      <div class="hv-main"><img src="assets/banner.jpg" alt="Digital IT Center"></div>
+      <div class="hv-main">${heroSlidesHTML()}</div>
       <div class="float-card fc1"><div class="ic" style="background:#fff1ef;color:#e52b20"><i data-lucide="users"></i></div><div><b>${bn(s.studentsCount)}</b><small>প্রশিক্ষিত শিক্ষার্থী</small></div></div>
       <div class="float-card fc2"><div class="ic" style="background:#fdf6dd;color:#a17d0b"><i data-lucide="trophy"></i></div><div><b>জেলা প্রশাসক</b><small>কর্তৃক দুইবার সম্মাননা প্রাপ্ত</small></div></div>
       <div class="float-card fc3"><div class="ic" style="background:#e8f7ee;color:#15803d"><i data-lucide="badge-check"></i></div><div><b>${bn(nsdaCount)}টি কোর্স</b><small>NSDA অ্যাক্রেডিটেড</small></div></div>
@@ -886,6 +887,7 @@ const SETTINGS_SPEC = [
   ['annOn','ঘোষণা বার চালু','check'],
   ['annText','ঘোষণার লেখা (যেমন: ঈদ উপলক্ষে সব কোর্সে ২০% ছাড়, কোড EID20)'],
   ['', [['annLink','বাটনের লিংক (যেমন #/courses)'],['annBtn','বাটনের লেখা']], 'row'],
+  ['heroInterval','হোম পেজের ছবি বদলানোর সময় (সেকেন্ড, ২–১০; একাধিক ছবি থাকলে)'],
   ['', 'নিবন্ধন তথ্য', 'h'],
   ['', [['nsdaReg','NSDA STP নং'],['nsdaIssued','ইস্যু তারিখ'],['nsdaValid','মেয়াদ']], 'row', 'row3'],
   ['', [['tradeLicense','ট্রেড লাইসেন্স নং'],['tictbReg','কারিগরি আইসিটি রেজি নং']], 'row'],
@@ -1338,6 +1340,16 @@ Object.assign(ADMIN_PAGES, {
       ${cs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>কোড</th><th>ছাড়</th><th>কোর্স</th><th>শেষ তারিখ</th><th>ব্যবহার</th><th>অবস্থা</th><th></th></tr></thead><tbody>${cs.map((c, i) => `<tr><td><b>${esc(c.code)}</b></td><td>${couponLabel(c)}</td><td>${esc(c.courseId ? ((courseById(c.courseId) || {}).title || c.courseId) : 'সব কোর্স')}</td><td>${c.expires ? fmtDate(c.expires) : '—'}</td><td>${bn(enr.filter(e => String(e.coupon || '').toUpperCase() === String(c.code).toUpperCase()).length)} বার</td><td>${stTag(c.active !== false && (!c.expires || c.expires >= today()) ? 'active' : 'rejected').replace(/>[^<]+</, '>' + (c.active !== false && (!c.expires || c.expires >= today()) ? 'চালু' : 'বন্ধ') + '<')}</td><td class="acts"><button class="btn btn-ghost btn-sm" onclick="couponForm(${i})"><i data-lucide="pencil"></i></button><button class="btn btn-danger btn-sm" onclick="delCoupon(${i})"><i data-lucide="trash-2"></i></button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">কোনো কুপন নেই</p>'}</div>`;
   }
 });
+Object.assign(ADMIN_PAGES, {
+  async hero(el){
+    const hs = (await DB.list('heroSlides').catch(() => [])).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    el.innerHTML = `<div class="panel"><div class="panel-h"><h2>হোম পেজের হিরো ছবি</h2><label class="btn btn-red btn-sm"><i data-lucide="upload"></i> ছবি যোগ করুন<input type="file" accept="image/*" multiple hidden onchange="uploadHero(this)"></label></div>
+      <div class="note info">একটি ছবি দিলে সেটাই থাকবে। একাধিক ছবি দিলে প্রতি ${esc(String(S.settings.heroInterval || 4))} সেকেন্ড পর পর একটি করে বদলাবে। ছবি বদলানোর সময় বদলাতে চাইলে "সেটিংস" → হোমপেজ থেকে পরিবর্তন করুন। কোনো ছবি না দিলে ডিফল্ট ছবি দেখাবে।</div>
+      <div class="gal-grid">${hs.map((g, i) => `<figure style="position:relative"><img src="${esc(g.img)}" alt=""><span class="pill" style="position:absolute;left:8px;top:8px">${i + 1}</span><button class="btn btn-danger btn-sm" style="position:absolute;right:8px;top:8px" onclick="delDoc('heroSlides','${g.id}')"><i data-lucide="trash-2"></i></button></figure>`).join('') || '<p class="empty">কোনো হিরো ছবি নেই, ডিফল্ট ছবি দেখাবে</p>'}</div></div>`;
+  }
+});
+async function uploadHero(inp){ for (const f of inp.files){ const img = await compressImage(f, 1600, .8); await DB.add('heroSlides', {img, createdAt:Date.now()}); } await loadPublic(); toast('ছবি যোগ হয়েছে'); reAdmin(); }
+ATABS.splice(1, 0, ['hero','image','হিরো ছবি']);
 ATABS.splice(5, 0, ['batches','calendar-days','ব্যাচ ও রুটিন'], ['teachers','user-round','শিক্ষক'], ['events','presentation','সেমিনার'], ['coupons','tag','কুপন']);
 
 function batchForm(id){ const b = id ? A.batches.find(x => x.id === id) : {status:'open', seats:'25', booked:'0'}; formModal(id ? 'ব্যাচ এডিট' : 'নতুন ব্যাচ', BATCH_SPEC(), b, async v => { await DB.set('batches/' + (id || uid()), Object.assign({}, b, v, {updatedAt:Date.now()})); await loadPublic(); reAdmin(); }, true); }
@@ -1884,16 +1896,30 @@ function renderNav(){
     ? `<a class="btn btn-ghost btn-sm" href="${S.isAdmin ? '#/admin' : '#/dashboard'}"><i data-lucide="${S.isAdmin ? 'shield' : 'layout-dashboard'}"></i> ${S.isAdmin ? T('অ্যাডমিন', 'Admin') : T('ড্যাশবোর্ড', 'Dashboard')}</a><a class="btn btn-red btn-sm" href="#/courses">${T('ভর্তি হোন', 'Enrol Now')}</a>`
     : `<a class="btn btn-ghost btn-sm" href="#/login">${T('লগইন', 'Login')}</a><a class="btn btn-red btn-sm" href="#/courses">${T('ভর্তি হোন', 'Enrol Now')}</a>`);
 }
+let heroTimer = null;
+function heroSlidesHTML(){
+  const list = S.heroSlides || [];
+  if (!list.length) return '<img class="hs on" src="assets/banner.jpg" alt="Digital IT Center">';
+  return list.map((h, i) => `<img class="hs${i ? '' : ' on'}" src="${esc(h.img)}" alt="">`).join('');
+}
+function startHero(){
+  clearInterval(heroTimer);
+  const els = $$('.hv-main .hs'); if (els.length < 2) return;
+  const sec = Math.max(2, Math.min(10, Number(S.settings.heroInterval) || 4));
+  let i = 0;
+  heroTimer = setInterval(() => { els[i].classList.remove('on'); i = (i + 1) % els.length; els[i].classList.add('on'); }, sec * 1000);
+}
 function route(){
   if (!S.ready) return;
   const h = location.hash.replace(/^#\/?/, '').split('?')[0]; const [p, a] = h.split('/');
-  $('#navLinks').classList.remove('open');
+  $('#navLinks').classList.remove('open'); clearInterval(heroTimer);
   $$('#navLinks a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#/' + (p || '')));
   const isApp = ['admin','dashboard'].includes(p);
   $('#footer').style.display = isApp ? 'none' : '';
   ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents, terms:pageTerms, refund:pageRefund, privacy:pagePrivacy,
      login:() => pageLogin('login'), register:() => pageLogin('register'), enroll:() => pageEnroll(a), dashboard:() => pageDashboard(a), admin:() => pageAdmin(a) }[p] || pageHome)();
   renderNav(); applyLang(); icons();
+  if (!p) startHero();
   if (!isApp) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);

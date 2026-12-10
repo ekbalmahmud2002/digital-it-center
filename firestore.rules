@@ -25,6 +25,7 @@ service cloud.firestore {
     match /documents/{id} { allow read: if true; allow write: if isAdmin(); }
     match /notices/{id}   { allow read: if true; allow write: if isAdmin(); }
     match /gallery/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /heroSlides/{id} { allow read: if true; allow write: if isAdmin(); }
     match /batches/{id}   { allow read: if true; allow write: if isAdmin(); }
     match /teachers/{id}  { allow read: if true; allow write: if isAdmin(); }
     match /events/{id}    { allow read: if true; allow write: if isAdmin(); }
