@@ -1457,7 +1457,7 @@ function pageTerms(){
   const s = st();
   view().innerHTML = pageHero(T('শর্তাবলী', 'Terms &amp; Conditions'), T('Digital IT Center এর সেবা ব্যবহারের নিয়মাবলী।', 'The rules for using the services of Digital IT Center.'), T('শর্তাবলী', 'Terms')) +
   `<section class="sec" style="padding-top:44px"><div class="wrap" style="max-width:860px">
-    <p class="muted" style="margin-bottom:24px">${T('শেষ হালনাগাদ: ডিসেম্বর ২০২৬', 'Last updated: December 2026')}</p>
+    <p class="muted" style="margin-bottom:24px">${T('কার্যকর তারিখ: ১০ ডিসেম্বর ২০২৬', 'Effective date: 10 December 2026')}</p>
     ${policyBlock(T('১. প্রতিষ্ঠান', '1. The institution'), [
       [`Digital IT Center, ${s.address}। NSDA নিবন্ধন নং ${s.nsdaReg}, ট্রেড লাইসেন্স নং ${s.tradeLicense}।`, `Digital IT Center, ${s.addressEn || s.address}. NSDA registration no. ${s.nsdaReg}, trade licence no. ${s.tradeLicense}.`]])}
     ${policyBlock(T('২. ভর্তি', '2. Admission'), [
@@ -1500,6 +1500,26 @@ function pageRefund(){
       ['মানি রিসিট নম্বর ও মোবাইল নম্বরসহ ফোন, ইমেইল বা অফিসে জানান।', 'Contact us by phone, email or at the office with your receipt number and mobile number.'],
       ['যাচাইয়ের পর ৭ থেকে ১৪ কার্যদিবসের মধ্যে বিকাশ, নগদ বা ব্যাংকে ফেরত দেওয়া হবে।', 'After verification, the refund is paid to bKash, Nagad or bank within 7 to 14 working days.']])}
     <div class="note info" style="margin-top:26px">${T('যোগাযোগ:', 'Contact:')} <b>${esc(s.phone)}</b>${s.email ? ' • <b>' + esc(s.email) + '</b>' : ''} • <a class="link" href="#/terms">${T('শর্তাবলী দেখুন', 'View the terms')}</a></div>
+  </div></section>`;
+}
+
+function pagePrivacy(){
+  const s = st();
+  view().innerHTML = pageHero(T('গোপনীয়তা নীতি', 'Privacy Policy'), T('আপনার ব্যক্তিগত তথ্য কীভাবে সংগ্রহ, ব্যবহার ও সংরক্ষণ করা হয়।', 'How your personal information is collected, used and stored.'), T('গোপনীয়তা নীতি', 'Privacy')) +
+  `<section class="sec" style="padding-top:44px"><div class="wrap" style="max-width:860px">
+    <p class="muted" style="margin-bottom:24px">${T('কার্যকর তারিখ: ১০ ডিসেম্বর ২০২৬', 'Effective date: 10 December 2026')}</p>
+    ${policyBlock(T('১. কী তথ্য নেওয়া হয়', '1. Information we collect'), [
+      ['নাম, মোবাইল নম্বর, ইমেইল, পিতা-মাতার নাম, ঠিকানা, শিক্ষাগত যোগ্যতা, জন্ম তারিখ ও ছবি (ভর্তি বা প্রোফাইলের সময় দেওয়া হলে)।', 'Name, mobile number, email, parents\' names, address, education, date of birth and photo (when provided during admission or profile setup).'],
+      ['পেমেন্টের তথ্য: মাধ্যম, প্রেরকের নম্বর ও TrxID। কার্ড বা ব্যাংকের গোপন তথ্য আমরা সংরক্ষণ করি না।', 'Payment details: method, sender number and transaction ID. We do not store card or bank secret details.']])}
+    ${policyBlock(T('২. তথ্যের ব্যবহার', '2. How we use information'), [
+      ['ভর্তি, পেমেন্ট যাচাই, মানি রিসিট, সার্টিফিকেট, আইডি কার্ড ও প্রয়োজনীয় যোগাযোগের জন্য।', 'For admission, payment verification, money receipts, certificates, ID cards and necessary communication.']])}
+    ${policyBlock(T('৩. তথ্য শেয়ার', '3. Sharing'), [
+      ['আপনার তথ্য বিক্রি বা ভাড়া দেওয়া হবে না। আইনি বাধ্যবাধকতা ছাড়া তৃতীয় পক্ষকে দেওয়া হবে না। পেমেন্ট সেবাদাতা (বিকাশ, নগদ, SSLCommerz) শুধু লেনদেনের জন্য প্রয়োজনীয় তথ্য পাবে।', 'Your information is not sold or rented. It is not shared with third parties except as legally required. Payment providers (bKash, Nagad, SSLCommerz) receive only what is needed for the transaction.']])}
+    ${policyBlock(T('৪. নিরাপত্তা ও সংরক্ষণ', '4. Security and retention'), [
+      ['তথ্য নিরাপদ ডেটাবেসে রাখা হয় এবং শুধু অনুমোদিত কর্মী দেখতে পারেন। ভর্তি ও সার্টিফিকেট সংক্রান্ত রেকর্ড প্রতিষ্ঠানের নিয়ম অনুযায়ী সংরক্ষিত থাকবে।', 'Information is kept in a secure database and only authorised staff can view it. Admission and certificate records are kept according to the institution\'s rules.']])}
+    ${policyBlock(T('৫. আপনার অধিকার', '5. Your rights'), [
+      ['আপনি নিজের তথ্য দেখতে, সংশোধন করতে বা মুছে ফেলার অনুরোধ করতে পারেন। যোগাযোগ করুন নিচের নম্বর বা ইমেইলে।', 'You may ask to see, correct or delete your information. Contact us using the details below.']])}
+    <div class="note info" style="margin-top:26px">${T('যোগাযোগ:', 'Contact:')} <b>${esc(s.phone)}</b>${s.email ? ' • <b>' + esc(s.email) + '</b>' : ''} • <a class="link" href="#/terms">${T('শর্তাবলী', 'Terms')}</a> • <a class="link" href="#/refund">${T('রিফান্ড নীতি', 'Refund')}</a></div>
   </div></section>`;
 }
 
@@ -1871,7 +1891,7 @@ function route(){
   $$('#navLinks a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#/' + (p || '')));
   const isApp = ['admin','dashboard'].includes(p);
   $('#footer').style.display = isApp ? 'none' : '';
-  ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents, terms:pageTerms, refund:pageRefund,
+  ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents, terms:pageTerms, refund:pageRefund, privacy:pagePrivacy,
      login:() => pageLogin('login'), register:() => pageLogin('register'), enroll:() => pageEnroll(a), dashboard:() => pageDashboard(a), admin:() => pageAdmin(a) }[p] || pageHome)();
   renderNav(); applyLang(); icons();
   if (!isApp) window.scrollTo(0, 0);
