@@ -1450,6 +1450,59 @@ function aiButton(f, kind){
   };
 }
 
+/* ======================= POLICY PAGES (terms + refund) ======================= */
+function policyList(items){ return `<ol class="policy">${items.map(([b, e]) => `<li>${T(esc(b), esc(e))}</li>`).join('')}</ol>`; }
+function policyBlock(title, items){ return `<div class="block"><h2>${title}</h2>${policyList(items)}</div>`; }
+function pageTerms(){
+  const s = st();
+  view().innerHTML = pageHero(T('শর্তাবলী', 'Terms &amp; Conditions'), T('Digital IT Center এর সেবা ব্যবহারের নিয়মাবলী।', 'The rules for using the services of Digital IT Center.'), T('শর্তাবলী', 'Terms')) +
+  `<section class="sec" style="padding-top:44px"><div class="wrap" style="max-width:860px">
+    <p class="muted" style="margin-bottom:24px">${T('শেষ হালনাগাদ: ডিসেম্বর ২০২৬', 'Last updated: December 2026')}</p>
+    ${policyBlock(T('১. প্রতিষ্ঠান', '1. The institution'), [
+      [`Digital IT Center, ${s.address}। NSDA নিবন্ধন নং ${s.nsdaReg}, ট্রেড লাইসেন্স নং ${s.tradeLicense}।`, `Digital IT Center, ${s.addressEn || s.address}. NSDA registration no. ${s.nsdaReg}, trade licence no. ${s.tradeLicense}.`]])}
+    ${policyBlock(T('২. ভর্তি', '2. Admission'), [
+      ['ভর্তির আবেদনের তথ্য সঠিক ও সম্পূর্ণ হতে হবে। ভুল তথ্য পাওয়া গেলে ভর্তি বাতিল হতে পারে।', 'Admission details must be accurate and complete. Admission may be cancelled if false information is found.'],
+      ['ভর্তি নিশ্চিত হয় প্রথম কিস্তি বা পূর্ণ ফি পরিশোধের পর।', 'Admission is confirmed after the first instalment or the full fee is received.']])}
+    ${policyBlock(T('৩. ফি ও কিস্তি', '3. Fees and instalments'), [
+      ['কোর্স ফি ওয়েবসাইটে দেখানো ফি অনুযায়ী। কোর্স ফি পরিবর্তন হলে তা ওয়েবসাইটে আগে জানানো হবে।', 'Course fees are as shown on the website. Any change will be published on the website in advance.'],
+      ['কিস্তিতে পরিশোধ করলে নির্ধারিত সময়ে বাকি টাকা দিতে হবে। বকেয়া থাকলে সার্টিফিকেট ও মানি রিসিট সংক্রান্ত সেবা স্থগিত থাকতে পারে।', 'If you pay in instalments, the balance must be paid on time. Certificates and receipt services may be withheld while dues remain.']])}
+    ${policyBlock(T('৪. ক্লাস ও সময়সূচি', '4. Classes and schedule'), [
+      ['ব্যাচের তারিখ, ক্লাসের দিন বা সময় প্রয়োজনে পরিবর্তন হতে পারে। পরিবর্তনের খবর ফোন, WhatsApp বা ওয়েবসাইটে জানানো হবে।', 'Batch dates, class days or times may change when necessary. Changes will be announced by phone, WhatsApp or on the website.']])}
+    ${policyBlock(T('৫. সার্টিফিকেট', '5. Certificates'), [
+      ['সার্টিফিকেট পেতে কোর্সের নির্ধারিত শর্ত (উপস্থিতি ও মূল্যায়ন) পূরণ করতে হবে।', 'To receive a certificate, you must meet the course requirements (attendance and assessment).'],
+      ['প্রতিটি সার্টিফিকেটে QR কোড থাকে, যা ওয়েবসাইটের "সার্টিফিকেট যাচাই" পেজে যাচাই করা যায়। জাল, পরিবর্তিত বা বাতিল সার্টিফিকেট বৈধ নয়।', 'Every certificate carries a QR code that can be verified on the "Verify Certificate" page. Forged, altered or revoked certificates are not valid.']])}
+    ${policyBlock(T('৬. ল্যাব ও আচরণ', '6. Lab and conduct'), [
+      ['ল্যাবের কম্পিউটার ও সরঞ্জাম যত্নে ব্যবহার করতে হবে। অশোভন আচরণ, অন্যের ক্ষতি বা অবৈধ সফটওয়্যার ব্যবহারে ভর্তি বাতিল হতে পারে।', 'Lab computers and equipment must be used with care. Misconduct, damage to others, or the use of illegal software may lead to cancellation of admission.']])}
+    ${policyBlock(T('৭. কোর্স সামগ্রী', '7. Course materials'), [
+      ['ক্লাসের সামগ্রী, ভিডিও ও নোট শুধু শিক্ষার্থীর ব্যক্তিগত শেখার জন্য। অনুমতি ছাড়া পুনঃপ্রকাশ বা বিক্রি নিষেধ।', 'Class materials, videos and notes are for the student\'s personal learning only. Republishing or selling them without permission is prohibited.']])}
+    ${policyBlock(T('৮. ফলাফল ও চাকরির নিশ্চয়তা', '8. Outcomes and job guarantee'), [
+      ['কোর্সের ফলাফল শিক্ষার্থীর উপস্থিতি, অনুশীলন ও চেষ্টার উপর নির্ভরশীল। প্রতিষ্ঠান নির্দিষ্ট চাকরি বা আয়ের নিশ্চয়তা দেয় না।', 'Course outcomes depend on the student\'s attendance, practice and effort. The institution does not guarantee any specific job or income.']])}
+    ${policyBlock(T('৯. ব্যক্তিগত তথ্য', '9. Personal information'), [
+      ['আপনার তথ্য শুধু ভর্তি, সার্টিফিকেট ও যোগাযোগের কাজে ব্যবহার হবে। তৃতীয় পক্ষের কাছে বিক্রি করা হবে না।', 'Your information is used only for admission, certificates and communication. It is not sold to third parties.']])}
+    ${policyBlock(T('১০. শর্ত পরিবর্তন', '10. Changes to these terms'), [
+      ['প্রয়োজনে এই শর্তাবলী পরিবর্তন করা হতে পারে। পরিবর্তিত শর্ত এই পেজে প্রকাশ হবে।', 'These terms may be changed when necessary. Updated terms will be published on this page.']])}
+    <div class="note info" style="margin-top:26px">${T('প্রশ্ন থাকলে যোগাযোগ করুন:', 'Questions? Contact us:')} <b>${esc(s.phone)}</b>${s.email ? ' • <b>' + esc(s.email) + '</b>' : ''} • <a class="link" href="#/refund">${T('রিফান্ড নীতি দেখুন', 'View the refund policy')}</a></div>
+  </div></section>`;
+}
+function pageRefund(){
+  const s = st();
+  view().innerHTML = pageHero(T('রিফান্ড ও ফেরত নীতি', 'Refund Policy'), T('কখন, কীভাবে ফেরত পাবেন তা এখানে স্পষ্ট করে লেখা আছে।', 'Clear details on when and how you can get a refund.'), T('রিফান্ড', 'Refund')) +
+  `<section class="sec" style="padding-top:44px"><div class="wrap" style="max-width:860px">
+    <div class="note info" style="margin-bottom:24px">${T('এটি একটি প্রশিক্ষণ সেবা, তাই পণ্যের মতো "ফেরত" প্রযোজ্য নয়। নিচের শর্তে টাকা ফেরত দেওয়া হয়।', 'This is a training service, so product-style returns do not apply. Refunds are given under the conditions below.')}</div>
+    ${policyBlock(T('ফেরতের শর্ত', 'Refund conditions'), [
+      ['ক্লাস শুরুর আগে আপনি নিজে বাতিল করলে: কোর্স ফি থেকে ১০% প্রক্রিয়াকরণ ফি বাদে বাকি টাকা ফেরত।', 'If you cancel before the first class: the course fee is refunded minus a 10% processing fee.'],
+      ['ক্লাস শুরুর পর: পরিশোধিত টাকা সাধারণত ফেরত দেওয়া হয় না। মারাত্মক অসুস্থতা বা জরুরি পারিবারিক কারণে কর্তৃপক্ষ আবেদন বিবেচনা করবে। প্রমাণপত্র লাগবে।', 'After classes have started: amounts paid are generally not refunded. For serious illness or urgent family reasons, the institution will consider a request. Supporting documents are required.'],
+      ['প্রতিষ্ঠানের কারণে কোর্স বাতিল বা স্থগিত হলে: পরিশোধিত সম্পূর্ণ টাকা ফেরত।', 'If the institution cancels or suspends the course: the full amount paid is refunded.'],
+      ['ভুলে দুইবার পেমেন্ট হলে বা বেশি টাকা গেলে: প্রমাণসহ জানালে অতিরিক্ত অংশ পুরোটাই ফেরত।', 'If you pay twice by mistake or overpay: report it with proof and the excess is fully refunded.'],
+      ['কুপন দিয়ে ভর্তি হলে: ফেরতের হিসাব হবে কুপনের ছাড়ের পরের ফির উপর।', 'If you enrolled with a coupon: the refund is calculated on the fee after the coupon discount.'],
+      ['সার্টিফিকেট ইস্যু হওয়ার পর বা কোর্স সম্পন্ন হলে: কোনো ফেরত নেই।', 'Once a certificate has been issued or the course is completed: no refund is given.']])}
+    ${policyBlock(T('ফেরতের আবেদন ও সময়', 'How to request a refund and timing'), [
+      ['মানি রিসিট নম্বর ও মোবাইল নম্বরসহ ফোন, ইমেইল বা অফিসে জানান।', 'Contact us by phone, email or at the office with your receipt number and mobile number.'],
+      ['যাচাইয়ের পর ৭ থেকে ১৪ কার্যদিবসের মধ্যে বিকাশ, নগদ বা ব্যাংকে ফেরত দেওয়া হবে।', 'After verification, the refund is paid to bKash, Nagad or bank within 7 to 14 working days.']])}
+    <div class="note info" style="margin-top:26px">${T('যোগাযোগ:', 'Contact:')} <b>${esc(s.phone)}</b>${s.email ? ' • <b>' + esc(s.email) + '</b>' : ''} • <a class="link" href="#/terms">${T('শর্তাবলী দেখুন', 'View the terms')}</a></div>
+  </div></section>`;
+}
+
 /* ======================= ROUTER + BOOT ======================= */
 function applySettings(){
   const s = st();
@@ -1818,7 +1871,7 @@ function route(){
   $$('#navLinks a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#/' + (p || '')));
   const isApp = ['admin','dashboard'].includes(p);
   $('#footer').style.display = isApp ? 'none' : '';
-  ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents,
+  ({ '':pageHome, courses:pageCourses, course:() => pageCourse(a), documents:pageDocuments, verify:() => pageVerify(a), notices:pageNotices, contact:pageContact, routine:pageRoutine, events:pageEvents, terms:pageTerms, refund:pageRefund,
      login:() => pageLogin('login'), register:() => pageLogin('register'), enroll:() => pageEnroll(a), dashboard:() => pageDashboard(a), admin:() => pageAdmin(a) }[p] || pageHome)();
   renderNav(); applyLang(); icons();
   if (!isApp) window.scrollTo(0, 0);

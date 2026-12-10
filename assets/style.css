@@ -714,3 +714,7 @@ body{overflow-x:hidden}
 .links a{white-space:nowrap}
 .brand span{white-space:nowrap}
 @media(min-width:1081px) and (max-width:1320px){.links a{padding:8px 9px;font-size:.88rem}.brand small{display:none}}
+.policy{margin:0;padding-left:22px;color:var(--ink2);line-height:1.75}
+.policy li{margin:0 0 10px;padding-left:4px}
+.policy li::marker{color:var(--red);font-weight:700}
+.foot-bottom span a{color:inherit;text-decoration:underline;text-underline-offset:3px}
